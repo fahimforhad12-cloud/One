@@ -1,0 +1,17 @@
+{
+  "token": "replace-with-a-long-random-string",
+  "driver": "mock",
+
+  "broadlink": {
+    "host": "192.168.1.50",
+    "on_code": "PASTE_FROM_ac_bridge.learn",
+    "off_code": "PASTE_FROM_ac_bridge.learn"
+  },
+
+  "home_assistant": {
+    "url": "http://homeassistant.local:8123",
+    "token": "LONG_LIVED_ACCESS_TOKEN",
+    "entity_id": "climate.living_room_ac",
+    "on_mode": "cool"
+  }
+}

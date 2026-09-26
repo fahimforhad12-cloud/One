@@ -1,0 +1,16 @@
+# systemd unit: sudo cp deploy/ac-bridge.service /etc/systemd/system/
+# then: sudo systemctl enable --now ac-bridge
+[Unit]
+Description=Siri AC bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/One
+ExecStart=/usr/bin/python3 -m ac_bridge --config config.json --port 8765
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
