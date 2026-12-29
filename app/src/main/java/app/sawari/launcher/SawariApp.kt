@@ -23,7 +23,7 @@ class SawariApp : Application() {
     lateinit var sounds: Sounds
     var listener: CarListener? = null
 
-    private var startedAt = 0L
+    private var greetUntil = 0L
     private var screenOffAt = 0L
     private var saidGoodbye = false
     private val handler = Handler(Looper.getMainLooper())
@@ -40,7 +40,10 @@ class SawariApp : Application() {
         val now = SystemClock.elapsedRealtime()
         val lastSeen = prefs.store.getLong(KEY_SEEN, 0)
         val rebooted = Starts.rebooted(prefs.store.getInt(KEY_BOOT, -1), bootCount(), lastSeen, now)
-        if (Starts.isNewStart(rebooted, now - lastSeen, threshold(everyMs = 2 * 60_000L))) carStarted()
+        if (Starts.isNewStart(rebooted, now - lastSeen, threshold(everyMs = 2 * 60_000L))) {
+            // A slow unit can start the music service long before it shows the home screen
+            carStarted(greetWithinMs = 2 * 60_000L)
+        }
         prefs.store.edit().putInt(KEY_BOOT, bootCount()).putLong(KEY_SEEN, now).apply()
 
         val filter = IntentFilter().apply {
@@ -82,17 +85,17 @@ class SawariApp : Application() {
         }
     }
 
-    private fun carStarted() {
+    private fun carStarted(greetWithinMs: Long = 20_000) {
         saidGoodbye = false
-        startedAt = SystemClock.elapsedRealtime()
+        greetUntil = SystemClock.elapsedRealtime() + greetWithinMs
         Drive.newDrive()
         listener?.onCarStarted()
     }
 
     /** True once per start, and only while the start is still recent enough to greet. */
     fun takeWelcome(): Boolean {
-        val fresh = startedAt > 0 && SystemClock.elapsedRealtime() - startedAt < 20_000
-        startedAt = 0
+        val fresh = SystemClock.elapsedRealtime() < greetUntil
+        greetUntil = 0
         return fresh && prefs.welcome != Prefs.WELCOME_NEVER
     }
 
