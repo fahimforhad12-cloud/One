@@ -99,6 +99,11 @@ class SawariApp : Application() {
         return fresh && prefs.welcome != Prefs.WELCOME_NEVER
     }
 
+    /** The welcome was cut off before it could be seen. */
+    fun greetAgain() {
+        greetUntil = SystemClock.elapsedRealtime() + 20_000
+    }
+
     private fun threshold(everyMs: Long) = if (prefs.welcome == Prefs.WELCOME_EVERY) everyMs else Starts.LONG_OFF_MS
 
     private fun remember() {

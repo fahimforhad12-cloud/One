@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -38,6 +39,7 @@ class HomeActivity : Activity(), SawariApp.CarListener {
     private var units = Units(1024, 600)
     private var resumed = false
     private var parked = false
+    private var welcomedAt = 0L
 
     private var clock: TextView? = null
     private var date: TextView? = null
@@ -117,7 +119,10 @@ class HomeActivity : Activity(), SawariApp.CarListener {
         unregisterReceiver(ticks)
         MediaHub.listener = null
         Drive.listener = null
+        // Android can stop and restart the home screen while it boots; greet again when it returns
+        val cutShort = stage.playing && !parked && SystemClock.elapsedRealtime() - welcomedAt < 10_000
         endScene()
+        if (cutShort) app.greetAgain()
         super.onStop()
     }
 
@@ -158,6 +163,7 @@ class HomeActivity : Activity(), SawariApp.CarListener {
     private fun welcome() {
         closePanel()
         parked = false
+        welcomedAt = SystemClock.elapsedRealtime()
         app.sounds.welcome()
         stage.welcome(prefs.driver) {}
     }
